@@ -1,83 +1,66 @@
-#include<iostream>
-#include<vector>
-#include<map>
-
+#include <iostream>
 using namespace std;
 
+struct Row {
+    int a[505];
+    int sum;
+};
 
+int n, m;
 
-
-void merge(vector<int>& v, int l, int r, int mid){
-    int n1=mid-l+1; int n2=r-mid;
-    vector<int> L (n1); vector<int> R (n2);
-    for(int i=0; i<n1; i++)
-        L[i]=v[l+i];
-    for(int i=0; i<n2; i++)
-        R[i]=v[mid+i+1];
-    int i=0; int j=0; int k=l;
-    while(i<n1 && j<n2){
-        if(L[i]>=R[j]){
-            v[k]=L[i];
-            i++;
-        }
-        else{
-            v[k]=R[j];
-            j++;
-        }
-        k++;
+// Compare two rows
+bool better(Row x, Row y) {
+    if (x.sum != y.sum) return x.sum > y.sum; // larger sum first
+    for (int i = 0; i < m; i++) {             // if sums equal, compare lexicographically
+        if (x.a[i] < y.a[i]) return true;
+        if (x.a[i] > y.a[i]) return false;
     }
-    while(i<n1){
-        v[k]=L[i];
-        k++; i++;
-    }
-    while(j<n2){
-        v[k]=R[j];
-        k++; j++;
-    }
-
+    return false;
 }
 
 
-void mergeSort(vector<int>& v, int l, int r){
-    if (l<r){
-        int mid=(l+r)/2;
-        mergeSort(v, l, mid);
-        mergeSort(v, mid+1, r);
-        merge(v, l, r, mid);
+void merge_sort(Row arr[], int left, int right) {
+    if (right - left <= 1) return;
+
+    int mid = (left + right) / 2;
+    merge_sort(arr, left, mid);
+    merge_sort(arr, mid, right);
+
+    Row temp[505];
+    int i = left, j = mid, k = 0;
+
+    while (i < mid && j < right) {
+        if (better(arr[i], arr[j])) temp[k++] = arr[i++];
+        else temp[k++] = arr[j++];
     }
+    while (i < mid) temp[k++] = arr[i++];
+    while (j < right) temp[k++] = arr[j++];
+
+    for (int t = 0; t < k; t++) arr[left + t] = temp[t];
 }
 
+int main() {
+    cin >> n >> m;
+    Row rows[505];
 
-
-
-int main(){
-    int n, m; cin >> n >> m;
-    vector<vector<int> > v;
-    for(int i=0; i<n; i++){
-        vector<int> temp;
-        for(int j=0; j<m; j++){
-            int x; cin >> x;
-            temp.push_back(x);
-        }
-        v.push_back(temp);
-    }
-    map<int, int> mp;
-    vector<int> values;
-    for(int i=0; i<n; i++){
-        int sum=0;
-        for(int j=0; j<m; j++){
-            sum+=v[i][j];
-        }
-        mp[i]=sum;
-        values.push_back(sum);
-    }
-    
-    mergeSort(values, 0, values.size()-1);
-    map<int, int>:: iterator it;
-    for(int i=0; i<values.size(); i++){
-        vector<int> temp;
-        for(it=mp.begin(); it!=mp.end(); it++){
-            if (values[i]==it->second){}
+    for (int i = 0; i < n; i++) {
+        rows[i].sum = 0;
+        for (int j = 0; j < m; j++) {
+            cin >> rows[i].a[j];
+            rows[i].sum += rows[i].a[j];
         }
     }
+
+    merge_sort(rows, 0, n);
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            if (j > 0) cout << " ";
+            cout << rows[i].a[j];
+        }
+        cout<<' ';
+        cout << "\n";
+    }
+
+    return 0;
 }

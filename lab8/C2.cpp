@@ -40,6 +40,7 @@ int main(){
         v.push_back(temp);
         hv.push_back(get_hash(temp));
     }
+    
     vector<long long> pref = get_h(s);
 
     vector<long long> p (s.size());
@@ -67,6 +68,7 @@ int main(){
             return 0;
         }
     }
+    
     cout<<"YES";
 }
 

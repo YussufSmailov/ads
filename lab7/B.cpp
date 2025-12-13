@@ -11,7 +11,6 @@ int main(){
     int n, m; 
     cin >> n;
     int a1[n];
-  
     for(int i=0; i<n; i++){
         cin >> a1[i];
     }

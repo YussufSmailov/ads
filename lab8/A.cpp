@@ -21,7 +21,7 @@ long long count_hash(string s){
 
 
 int main(){
-    unordered_set<string> setv;
+ 
     int n; cin >> n;
     int cnt=0;
     vector<string> v;
@@ -31,7 +31,6 @@ int main(){
         cin >> s;
         v.push_back(s);
         m[s]=0;
-
     }
     vector<string> hashes;
 

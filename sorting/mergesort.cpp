@@ -4,46 +4,6 @@ using namespace std;
 
 int a[100];
 
-void merge(int a[], int left,int mid, int right){
-    int n1=mid-left+1;
-    int n2=right-mid;
-    int L[1000]; int R[1000];
-    for(int i=0; i<n1; i++){
-        L[i]=a[left+i];
-    }
-    for(int i=0; i<n2; i++){
-        R[i]=a[mid+i+1];
-    }
-    int k=left;
-    int i=0; int j=0;
-    while(i<n1 && j<n2){
-        if (L[i]<=R[j]){
-            a[k]=L[i];
-            i++;
-        }else{
-            a[k]=R[j];
-            j++;
-        }
-        k++;
-    }
-    while(i<n1){
-        a[k]=L[i];
-        k++; i++;
-    }
-    while(j<n2){
-        a[k]=R[j];
-        k++; j++;
-    }
-}
-
-void merge_sort(int a[], int left, int right){
-    if (left<right){
-        int mid=(left+right)/2;
-        merge_sort(a, left, mid);
-        merge_sort(a, mid+1, right);
-        merge(a, left, mid, right);
-    }
-}
 
 
 void mergeS(int a[], int l, int r, int mid){

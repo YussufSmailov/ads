@@ -1,47 +1,53 @@
-#include<iostream>
-#include<set>
-#include<vector>
-
+#include <bits/stdc++.h>
 using namespace std;
 
-set<long long> se;
-
-void get_h(string s){
-    int n = s.size();
-    
-    vector<long long> h(n);
-    h[0]=s[0];
-    se.insert(h[0]);
-    long long p = 29;
-    long long p_pow=29;
-    for(int i=1; i<n; i++){
-        h[i]=h[i-1]+s[i]*29;
-        se.insert(h[i]);
-        p_pow*=29;
-    }
-    //return h;
-}
-
-
-
-
 int main(){
+    
+
     string s;
     cin >> s;
-
-    
     int n = s.size();
-    for(int i=0; i<n; i++){
-        string ne="";
 
-        for(int j=0; j<=i; j++){
-            ne+=s[j];
-        }
-        get_h(ne);
-        
+    const unsigned long long mod1 = 1000000007ULL;
+    const unsigned long long mod2 = 1000000009ULL;
+    const unsigned long long P = 131ULL;
+
+    vector<unsigned long long> p1(n), p2(n), h1(n), h2(n);
+
+    p1[0] = 1;
+    p2[0] = 1;
+    for(int i=1; i<n; i++){
+        p1[i] = (p1[i-1] * P) % mod1;
+        p2[i] = (p2[i-1] * P) % mod2;
     }
-    cout<<se.size();
+
+    h1[0] = s[0] % mod1;
+    h2[0] = s[0] % mod2;
+    for(int i=1; i<n; i++){
+        h1[i] = (h1[i-1] + (unsigned long long)s[i] * p1[i]) % mod1;
+        h2[i] = (h2[i-1] + (unsigned long long)s[i] * p2[i]) % mod2;
+    }
+
+    unordered_set<unsigned long long> st;
+    st.reserve((unsigned long long)n * (n+1) / 2);
+
+    for(int l=0; l<n; l++){
+        for(int r=l; r<n; r++){
+            unsigned long long x1 = h1[r];
+            unsigned long long x2 = h2[r];
+
+            if(l>0){
+                x1 = (x1 + mod1 - h1[l-1]) % mod1;
+                x2 = (x2 + mod2 - h2[l-1]) % mod2;
+            }
+
+            x1 = (x1 * p1[n-1-r]) % mod1; 
+            x2 = (x2 * p2[n-1-r]) % mod2;
+
+            unsigned long long key = (x1 << 32) ^ x2;
+            st.insert(key);
+        }
+    }
+
+    cout << st.size();
 }
-
-
-

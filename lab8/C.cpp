@@ -1,81 +1,71 @@
 #include<iostream>
 #include<vector>
 #include<string>
-
 using namespace std;
 
-
-
-long long get_hash(string s){
-    long long p = 29;
-    long long p_pow=1;
-    long long h=0;
-    for(int i=0; i<s.size(); i++){
-        h+=s[i]*p_pow;
-        p_pow*=p;
-    }
-    return h;
-}
-
-vector<long long> get_h(string s){
-    int n = s.size();
-    long long p=29;
-    long long p_pow=1;
-    vector<long long> h (n);
-    h[0]=s[0];
-    for(int i=1; i<n; i++){
-        h[i]=h[i-1]+s[i]*p_pow;
-        p_pow*=p;
-    }
-    return h;
-}
-
-
+const long long mod = 1000000007;
+const long long p = 29;
 
 int main(){
-    string s; cin >> s;
-    int n; cin >> n;
-    vector<string> v;
-    vector<long long> hv;
-    for(int i=0; i<n; i++){
-        string temp;
-        cin >> temp;
-        v.push_back(temp);
-        hv.push_back(get_hash(temp));
-    }
-    vector<long long> pref = get_h(s);
+    string s; 
+    cin >> s;
+    int n;
+    cin >> n;
 
+    vector<string> v(n);
+    for(int i=0;i<n;i++) cin >> v[i];
 
-    vector<long long> p (s.size());
-    p[0]=1;
-    for(int i=1; i<s.size(); i++){
-        p[i]=p[i-1]*29;
+    int N = s.size();
+
+    vector<long long> pw(N+1);
+    pw[0] = 1;
+    for(int i=1;i<=N;i++) pw[i] = (pw[i-1]*p)%mod;
+
+    vector<long long> h(N);
+    h[0] = s[0]-'a'+1;
+    for(int i=1;i<N;i++){
+        h[i] = (h[i-1]*p + (s[i]-'a'+1))%mod;
     }
-    const int SIZE = s.size();
-    int e=0;
-    while(e<SIZE){
-        bool ok = false;
-        for(int i=0; i<v.size(); i++){
-            int j=v[i].size();
-            if(e + j > SIZE) continue;
-            long long hash=pref[e+j-1];
-            if (e > 0){
-            hash = hash - pref[e - 1];
-            }
-            if ( hash == hv[i] ){
-                e+=j;
-                ok = true;
-                break;
+
+    auto get = [&](int l,int r){
+        long long res = h[r];
+        if(l>0){
+            res = (res - h[l-1]*pw[r-l+1])%mod;
+            if(res<0) res+=mod;
+        }
+        return res;
+    };
+
+    vector<long long> hv(n);
+    for(int i=0;i<n;i++){
+        long long cur = 0;
+        for(int j=0;j<v[i].size();j++){
+            cur = (cur*p + (v[i][j]-'a'+1))%mod;
+        }
+        hv[i] = cur;
+    }
+
+    vector<int> ok(N,0);
+
+    for(int i=0;i<n;i++){
+        int L = v[i].size();
+        if(L==0) continue;
+        for(int pos=0;pos+L<=N;pos++){
+            long long hs = get(pos,pos+L-1);
+            if(hs == hv[i]){
+                for(int k=0;k<L;k++){
+                    ok[pos+k] = 1;
+                }
             }
         }
-        if (!ok){
+    }
+
+    for(int i=0;i<N;i++){
+        if(ok[i]==0){
             cout<<"NO";
             return 0;
         }
     }
+
     cout<<"YES";
-
-
-
-
 }

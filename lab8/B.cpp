@@ -1,80 +1,54 @@
-// #include<iostream>
-// #include<vector>
-// #include<string>
-// using namespace std;
+#include<iostream>
+#include<vector>
+#include<string>
+using namespace std;
 
-// int get_hash(string s){
-//     int p = 29;
-//     int p_pow=1;
-//     int h=0;
-//     for(int i=1; i<s.size(); i++){
-//         h+=s[i]*p_pow;
-//         p_pow*=p;
-//     }
-//     return h;
-// }
+int get_hash(const string& s){
+    int p=29, p_pow=1, h=0;
+    for(int i=0;i<s.size();i++){ h+=s[i]*p_pow; p_pow*=p; }
+    return h;
+}
 
-// vector<int> get_h(string s){
-//     int n=s.size();
-//     vector<int> h(n);
-//     h[0]=s[0];
-//     int p = 29;
-//     int p_pow=29;
-//     for(int i=1; i<n; i++){
-//         h[i]=h[i-1] + s[i]*p_pow;
-//         p_pow*=p;
-//     }
-//     return h;
-// }
+vector<int> get_h(const string& s){
+    int n=s.size();
+    vector<int> h(n);
+    h[0]=s[0];
+    int p=29,p_pow=29;
+    for(int i=1;i<n;i++){ h[i]=h[i-1]+s[i]*p_pow; p_pow*=p; }
+    return h;
+}
+
+int main(){
+    string s1,s2,t;
+    cin>>s1>>s2>>t;
+    int n1=s1.size(), n2=s2.size(), m=t.size();
+    int maxn=max(n1,n2);
+
+    vector<int> p(maxn); p[0]=1;
+    for(int i=1;i<maxn;i++) p[i]=p[i-1]*29;
+    int h_t=get_hash(t);
+    
+    vector<int> h1=get_h(s1), h2=get_h(s2);
+    vector<char> mark(maxn,0);
+    int cnt=0;
 
 
+        for(int i=0;i<=n1-m;i++){
+            int j=i+m-1;
+            int hash=h1[j];
+            if(i>0) hash-=h1[i-1];
+            if(hash==h_t*p[i]) mark[i]=1;
+        }
+    
 
+    
+        for(int i=0;i<=n2-m;i++){
+            int j=i+m-1;
+            int hash=h2[j];
+            if(i>0) hash-=h2[i-1];
+            if(hash==h_t*p[i] && mark[i]) cnt++;
+        }
+    
 
-// int main(){
-//     string s1, s2, t;
-//     cin >> s1 >> s2 >>t;
-//     vector<int> p(s1.size());
-//     p[0]=1;
-//     for(int i=0; i<s1.size(); i++){
-//         p[i]=p[i-1]*29;
-//     }
-//     int h_s2=get_hash(t);
-
-//     vector<int> h = get_h(s1);
-//     vector<int> h2 = get_h(s2);
-//     vector<int> pos1;
-//     vector<int> pos2;
-//     int cnt=0;
-//     int n=s1.size();
-//     int m=t.size();
-//     for(int i=0; i<n-m+1; i++){
-//         int j=i+m-1;
-//         int hash=h[j];
-//         if (i>0){
-//             hash=hash-h[i-1];
-//         }
-//         if (hash==h_s2*p[i]){
-//             pos1.push_back(i);
-//         }
-//     }
-
-//     n=s2.size();
-//     for(int i=0; i<n-m+1; i++){
-//         int j=i+m-1;
-//         int hash=h2[j];
-//         if (i>0){
-//             hash=hash-h2[i-1];
-//         }
-//         if (hash==h_s2*p[i]){
-//             for(int j=0; j<pos1.size(); j++){
-//                 if (i==pos1[j]){
-//                     cnt++;
-//                 }
-//             }
-//         }
-//     }
-//     cout<<cnt;
-
-   
-
-// }
+    cout<<cnt;
+}
