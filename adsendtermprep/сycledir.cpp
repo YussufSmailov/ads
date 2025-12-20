@@ -1,7 +1,7 @@
 #include<iostream>
 #include<vector>
 using namespace std;
-
+//pseudocode
 const int MAXN = 100;
 vector<int> adj[MAXN];
 bool visited[MAXN];
